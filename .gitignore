@@ -1,0 +1,10 @@
+# estos dos incluyen los datos que genera la aplicación
+libros/
+modelo/
+
+__pycache__/
+*.pyc
+.venv/
+spark-warehouse/
+metastore_db/
+derby.log
