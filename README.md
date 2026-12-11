@@ -21,7 +21,8 @@ Proyecto de la materia de Sistemas Distribuidos. El objetivo es una aplicación 
 - [x] **Paso 2: matriz de similitudes con PySpark** (`modelo.py`)
 - [x] **Paso 3: palabras representativas de un libro** (`modelo.py`)
 - [x] **Paso 4: recomendación de libros** (`modelo.py`)
-- [ ] Aplicación web
+- [x] **Servidor web con Flask** (`app.py`)
+- [ ] Interfaz web
 
 ### Paso 1: descarga de libros
 
@@ -67,6 +68,19 @@ regresa sus *k* palabras con mayor peso. No necesita Spark: solo lee lo que guar
 libros más parecidos al indicado (el renglón del libro ordenado de mayor a menor, sin
 contarse a sí mismo).
 
+### Servidor web
+
+'app.py' expone una ruta por cada botón; cada ruta llama a la función de Python del paso
+que corresponde y responde en JSON.
+
+| Ruta | Datos que recibe | Función que llama |
+|---|---|---|
+| `POST /api/descargar` | `{"n": 10}` | `gutenberg.descargar_libros(n)` |
+| `POST /api/similitudes` | — | `modelo.calcular_modelo()` |
+| `POST /api/palabras` | `{"libro": "...", "k": 10}` | `modelo.palabras_representativas(libro, k)` |
+| `POST /api/recomendar` | `{"libro": "...", "n": 5}` | `modelo.recomendar(libro, n)` |
+| `GET /api/estado` | — | libros descargados y libros en el modelo |
+
 ## Cómo probarlo
 
 powershell
@@ -75,12 +89,4 @@ powershell
 3. python gutenberg.py
 4. python modelo.py
 
-'gutenberg.py' descarga 3 libros y 'modelo.py' calcula e imprime la matriz de similitudes.
-Después, desde Python:
-
-```python
-import modelo
-libro = modelo.libros_modelo()[0]
-modelo.palabras_representativas(libro, 10)
-modelo.recomendar(libro, 2)
-```
+El servidor queda en <http://localhost:8000>.
