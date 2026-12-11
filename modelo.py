@@ -1,5 +1,6 @@
 # Paso 2: vectores de pesos (TF-IDF) y matriz de similitudes con PySpark.
-#
+# Pasos 3 y 4: leer de disco esos resultados para describir un libro y recomendar libros.
+
 # Fórmulas (son las mismas de la tarea del sistema de recomendación):
 #   TF_ij = frecuencia de la palabra i en el libro j / total de palabras del libro j
 #   DF_i  = libros donde aparece i / N
@@ -90,7 +91,6 @@ def leer(ruta):
     with open(ruta, encoding="utf-8-sig", errors="ignore") as f:
         return f.read()
 
-
 # Paso 2: cálculo con Spark
 
 def palabras_por_libro(df_libros, stopwords):
@@ -115,7 +115,7 @@ def calcular_modelo(carpeta_libros=CARPETA_LIBROS, carpeta_modelo=CARPETA_MODELO
     N = len(archivos)
 
     # DataFrame (libro, texto) con un renglón por libro.
-    # Los textos se mandan a Spark en una sola partición para no hacerlo más tardado,
+    # Los textos se mandan a Spark en una sola partición para no hacerlo más tardado.
     # Ya dentro de spark se reparten en varias particiones para trabajar en paralelo.
     datos = [(os.path.splitext(a)[0], leer(os.path.join(carpeta_libros, a))) for a in archivos]
     df_libros = (spark.createDataFrame(spark.sparkContext.parallelize(datos, 1),
@@ -142,7 +142,7 @@ def calcular_modelo(carpeta_libros=CARPETA_LIBROS, carpeta_modelo=CARPETA_MODELO
                       F.log(F.lit(N) / F.col("df") + 1)).alias("peso"))
              .cache())
 
-    #  vectores de pesos: un renglón por libro con sus palabras ordenadas por peso
+    # vectores de pesos: un renglón por libro con sus palabras ordenadas por peso
     # sort_array ordena de menor a mayor, por eso se guarda -peso
     vectores = (pesos
                 .groupBy("libro")
@@ -199,6 +199,39 @@ def calcular_modelo(carpeta_libros=CARPETA_LIBROS, carpeta_modelo=CARPETA_MODELO
         "titulos": [titulo(l) for l in libros],
         "matriz": matriz,
     }
+
+
+# Pasos 3 y 4: solo leen lo que dejó el paso 2 en disco
+
+def libros_modelo():
+    # Libros que tienen vector de pesos y fila en la matriz
+    if not os.path.exists(ARCHIVO_SIMILITUDES):
+        return []
+    with open(ARCHIVO_SIMILITUDES, encoding="utf-8") as f:
+        return json.load(f)["libros"]
+
+
+def palabras_representativas(libro, k):
+    #Las k palabras con mayor peso TF-IDF del libro: [(palabra, peso), ...]
+    if libro not in libros_modelo():
+        raise ValueError("Ese libro no está en el modelo; calcula primero la matriz.")
+    with open(os.path.join(CARPETA_PESOS, libro + ".json"), encoding="utf-8") as f:
+        vector = json.load(f)  # ya viene ordenado de mayor a menor
+    return [(w, x) for w, x in vector[:max(1, int(k))]]
+
+
+def recomendar(libro, n):
+    #Los n libros más parecidos al indicado según la matriz: [(libro, similitud), ...]
+    with open(ARCHIVO_SIMILITUDES, encoding="utf-8") as f:
+        datos = json.load(f)
+    libros, matriz = datos["libros"], datos["matriz"]
+    if libro not in libros:
+        raise ValueError("Ese libro no está en el modelo; calcula primero la matriz.")
+
+    fila = matriz[libros.index(libro)]
+    candidatos = [(otro, s) for otro, s in zip(libros, fila) if otro != libro]
+    candidatos.sort(key=lambda p: p[1], reverse=True)
+    return candidatos[:max(1, int(n))]
 
 
 if __name__ == "__main__":

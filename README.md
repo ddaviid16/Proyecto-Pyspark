@@ -19,14 +19,14 @@ Proyecto de la materia de Sistemas Distribuidos. El objetivo es una aplicación 
 
 - [x] **Paso 1: descarga de libros** (`gutenberg.py`)
 - [x] **Paso 2: matriz de similitudes con PySpark** (`modelo.py`)
-- [ ] Paso 3: palabras representativas de un libro
-- [ ] Paso 4: recomendación de libros
+- [x] **Paso 3: palabras representativas de un libro** (`modelo.py`)
+- [x] **Paso 4: recomendación de libros** (`modelo.py`)
 - [ ] Aplicación web
 
 ### Paso 1: descarga de libros
 
 "gutenberg.descargar_libros(n)" lee con BeautifulSoup la lista *Top 100 EBooks yesterday*
-y descarga en txt los primeros *n* libros a la carpeta `libros/`. Si un libro no tiene
+y descarga en txt los primeros *n* libros a la carpeta 'libros/'. Si un libro no tiene
 versión txt, se salta y se toma el siguiente.
 
 Los archivos se guardan como "libros/<id>_<titulo>.txt".
@@ -56,6 +56,17 @@ en palabras -> quitar las stopwords en inglés de "nltk".
 - W<sub>ij</sub> = TF<sub>ij</sub> · ln(1 / DF<sub>i</sub> + 1)
 - S<sub>ij</sub> = (V<sub>i</sub> · V<sub>j</sub>) / (‖V<sub>i</sub>‖ ‖V<sub>j</sub>‖)
 
+### Paso 3: palabras representativas
+
+'modelo.palabras_representativas(libro, k)' lee de disco el vector de pesos del libro y
+regresa sus *k* palabras con mayor peso. No necesita Spark: solo lee lo que guardó el paso 2.
+
+### Paso 4: recomendación
+
+'modelo.recomendar(libro, n)' lee de disco la matriz de similitudes y regresa los *n*
+libros más parecidos al indicado (el renglón del libro ordenado de mayor a menor, sin
+contarse a sí mismo).
+
 ## Cómo probarlo
 
 powershell
@@ -65,3 +76,11 @@ powershell
 4. python modelo.py
 
 'gutenberg.py' descarga 3 libros y 'modelo.py' calcula e imprime la matriz de similitudes.
+Después, desde Python:
+
+```python
+import modelo
+libro = modelo.libros_modelo()[0]
+modelo.palabras_representativas(libro, 10)
+modelo.recomendar(libro, 2)
+```
