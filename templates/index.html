@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recomendador de libros | Proyecto PySpark</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='estilos.css') }}">
+</head>
+<body>
+<header>
+    <a class="logo" href="/">
+        <span>Proyecto</span>
+        <span>PySpark</span>
+        <small>Sistemas Distribuidos</small>
+    </a>
+    <div class="franja-1">
+        <span>Dónenos un 10 porfis</span>
+        <a class="boton-teal" href="https://www.gutenberg.org/browse/scores/top" target="_blank">Top 100 original</a>
+    </div>
+    <nav class="franja-2">
+        <a href="#descargar">Descargar</a>
+        <a href="#matriz">Matriz de similitudes</a>
+        <a href="#describir">Describir un libro</a>
+        <a href="#recomendar">Recomendar</a>
+    </nav>
+    <nav class="franja-3">
+        <a href="#descargados">Libros descargados</a>
+    </nav>
+</header>
+
+<div class="page_content">
+    <ul class="breadcrumbs">
+        <li>Proyecto PySpark</li>
+        <li id="miga-descargados"></li>
+        <li id="miga-modelo"></li>
+    </ul>
+
+    <h1>Recomendador de libros</h1>
+
+    <div class="caja-gris">
+        <b>Pasos:</b>
+        <a href="#descargar">1. Descargar</a> -
+        <a href="#matriz">2. Matriz</a> -
+        <a href="#describir">3. Describir</a> -
+        <a href="#recomendar">4. Recomendar</a><br>
+    </div>
+
+    <!-- 1. Descargar -->
+    <h2 id="descargar">1. Descargar libros</h2>
+    <p class="nota">Descarga en formato txt los primeros <i>n</i> libros de la lista
+        <i>Top 100 EBooks yesterday</i> a la carpeta <code>libros/</code>.</p>
+    <form id="f-descargar">
+        <label for="n-descargar">¿Cuántos libros?</label>
+        <span class="buscador">
+            <input id="n-descargar" type="number" name="n" min="1" max="100" value="10" required>
+            <button type="submit">Descargar</button>
+        </span>
+    </form>
+    <div class="resultado" id="r-descargar"></div>
+
+    <!-- 2. Matriz -->
+    <h2 id="matriz">2. Matriz de similitudes</h2>
+    <p class="nota">Con PySpark calcula el vector de pesos de cada libro y la matriz de
+        similitud coseno, y guarda ambos en la carpeta <code>modelo/</code>.</p>
+    <form id="f-similitudes">
+        <button class="boton-claro" type="submit">Calcular matriz</button>
+    </form>
+    <div class="resultado" id="r-similitudes"></div>
+
+    <!-- 3. Describir -->
+    <h2 id="describir">3. Describir un libro</h2>
+    <p class="nota">Muestra las palabras con mayor peso en el vector del libro.</p>
+    <form id="f-palabras">
+        <select name="libro" class="lista-modelo" aria-label="Libro" required></select>
+        <label for="k-palabras">Palabras:</label>
+        <span class="buscador">
+            <input id="k-palabras" type="number" name="k" min="1" max="500" value="10" required>
+            <button type="submit">Describir</button>
+        </span>
+    </form>
+    <div class="resultado" id="r-palabras"></div>
+
+    <!-- 4. Recomendar -->
+    <h2 id="recomendar">4. Recomendar libros</h2>
+    <p class="nota">Elige un libro que te guste y te recomendamos los más parecidos según la
+        matriz de similitudes.</p>
+    <form id="f-recomendar">
+        <select name="libro" class="lista-modelo" aria-label="Libro que me gusta" required></select>
+        <label for="n-recomendar">Libros:</label>
+        <span class="buscador">
+            <input id="n-recomendar" type="number" name="n" min="1" max="99" value="5" required>
+            <button type="submit">Recomendar</button>
+        </span>
+    </form>
+    <div class="resultado" id="r-recomendar"></div>
+
+    <!-- Lista de libros descargados -->
+    <h2 id="descargados">Libros descargados</h2>
+    <div id="estado"></div>
+</div>
+
+<footer>
+    <a href="#descargar">Descargar</a>
+    <a href="#matriz">Matriz</a>
+    <a href="#describir">Describir</a>
+    <a href="#recomendar">Recomendar</a>
+    <a href="https://www.gutenberg.org/" target="_blank">Project Gutenberg</a><br>
+    Proyecto final de Sistemas Distribuidos, impartido por el Dr. Jesús Humberto Abundis Patiño. :)
+</footer>
+
+<!-- Datos iniciales que manda Flask -->
+<script id="estado-inicial" type="application/json">{{ estado | tojson }}</script>
+<script src="{{ url_for('static', filename='principal.js') }}"></script>
+</body>
+</html>

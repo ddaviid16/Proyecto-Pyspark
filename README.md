@@ -1,11 +1,9 @@
 # Proyecto PySpark: recomendador de libros de Project Gutenberg
 
-Proyecto de la materia de Sistemas Distribuidos. El objetivo es una aplicación web que:
-
-- descargue libros en formato txt de la lista de los más descargados de
-  [Project Gutenberg](https://www.gutenberg.org/),
-- use **PySpark** para describir cada libro con sus palabras más representativas,
-- y recomiende libros parecidos al que le guste al usuario.
+Proyecto de la materia de Sistemas Distribuidos: una aplicación web que descarga libros
+de los más descargados de [Project Gutenberg](https://www.gutenberg.org/), usa
+**PySpark** para describir cada libro con sus palabras más representativas y recomienda
+libros parecidos al que le guste al usuario.
 
 ## Tecnologías
 
@@ -15,14 +13,20 @@ Proyecto de la materia de Sistemas Distribuidos. El objetivo es una aplicación 
 - requests y BeautifulSoup
 - nltk
 
-## Avance
+## La aplicación
 
-- [x] **Paso 1: descarga de libros** (`gutenberg.py`)
-- [x] **Paso 2: matriz de similitudes con PySpark** (`modelo.py`)
-- [x] **Paso 3: palabras representativas de un libro** (`modelo.py`)
-- [x] **Paso 4: recomendación de libros** (`modelo.py`)
-- [x] **Servidor web con Flask** (`app.py`)
-- [ ] Interfaz web
+La página tiene cuatro botones; cada uno llama a una función de Python:
+
+1. **Descargar libros**: una caja para indicar cuántos libros (*n*) y un botón que
+   descarga en txt los primeros *n* del top 100 a 'libros/'.
+2. **Calcular matriz**: con PySpark calcula los vectores de pesos TF-IDF y la matriz de
+   similitud coseno y los guarda en la carpeta 'modelo/'. La matriz se muestra como un mapa de calor.
+3. **Describir**: lista desplegable de libros, caja con cuántas palabras (*k*) y botón que
+   muestra las *k* palabras más representativas leyendo de disco el vector de pesos.
+4. **Recomendar**: lista desplegable con el libro que le gusta al usuario, caja con cuántos
+   libros (*n*) y botón que muestra los *n* más parecidos leyendo de disco la matriz.
+
+## Detalles de cada paso
 
 ### Paso 1: descarga de libros
 
@@ -71,7 +75,8 @@ contarse a sí mismo).
 ### Servidor web
 
 'app.py' expone una ruta por cada botón; cada ruta llama a la función de Python del paso
-que corresponde y responde en JSON.
+que corresponde y responde en JSON. La página está en 'templates/index.html' y sus
+estilos y el script de JavaScript en 'static/estilos.css' y 'static/principal.js'.
 
 | Ruta | Datos que recibe | Función que llama |
 |---|---|---|
@@ -81,7 +86,9 @@ que corresponde y responde en JSON.
 | `POST /api/recomendar` | `{"libro": "...", "n": 5}` | `modelo.recomendar(libro, n)` |
 | `GET /api/estado` | — | libros descargados y libros en el modelo |
 
-## Cómo probarlo
+## Cómo correrlo
+
+Requisitos: Python 3 y Java 17 o superior (para Spark).
 
 powershell
 1. pip install -r requirements.txt
@@ -89,4 +96,5 @@ powershell
 3. python gutenberg.py
 4. python modelo.py
 
-El servidor queda en <http://localhost:8000>.
+Abrir <http://localhost:8000> y seguir los botones en orden: descargar, calcular la
+matriz, y después describir o recomendar.
